@@ -1,21 +1,22 @@
-#!/usr/bin/env python3
-"""Text From Dad: one dad-text reply, 160 characters or fewer."""
-
 import os
+from pathlib import Path
 
-LINE = (
-    "Your hoodie was in my truck. Wore it to the store. Cashier called "
-    "me 'young man' and pocket fits a sandwich. It's mine now. "
-    "No take-backs."
+TEXT = (
+    "Still got your height marks in pencil on the garage door, 7 through 16. "
+    "Painted around every one Saturday. "
+    "Everything else can look new."
 )
 
 
 def main() -> None:
-    assert LINE.strip(), "entry must not be blank"
-    assert len(LINE) <= 160, f"entry is {len(LINE)} chars, limit is 160"
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as fh:
-        fh.write(LINE)
+    if "\n" in TEXT or "\r" in TEXT:
+        raise ValueError("Entry must be a single line.")
+    if len(TEXT) > 160:
+        raise ValueError("Entry exceeds 160 characters.")
+
+    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    (output_dir / "entry.txt").write_text(TEXT + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
